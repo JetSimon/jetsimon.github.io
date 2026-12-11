@@ -8,18 +8,10 @@ interface BlogPostPreviewProps {
 
 function BlogPostPreview(props: BlogPostPreviewProps) {
   return (
-    <div
-      style={{
-        textAlign: "center",
-        display: "inline-block",
-        userSelect: "none",
-      }}
-    >
-      <Link to={"../blog/" + props.postId}>
+    <div style={{ textAlign:"center", display: "inline-block", userSelect: "none" }}>
         <Box>
-          <div className="BigHover">{props.post.title}</div>
+        <Link to={"../blog/" + props.postId}><div className="BigHover">{props.post.title}</div></Link>
         </Box>
-      </Link>
     </div>
   );
 }

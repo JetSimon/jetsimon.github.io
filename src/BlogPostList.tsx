@@ -1,62 +1,53 @@
-import { useEffect, useState } from "react";
-import "./BlogPostList.css";
-import BlogPostPreview from "./components/BlogPostPreview";
-import ThreeText from "./components/ThreeText";
-import BlogPost from "./data_types/BlogPost";
-import BlogPostDataBase from "./data_types/BlogPostDatabase";
-
-const postDatas = import.meta.glob("./assets/posts/*.json", { eager: true });
-import postDb from "./assets/posts/post-database.json" with { type: "json" };
+import { useEffect, useState } from 'react';
+import './BlogPostList.css';
+import BlogPostPreview from './components/BlogPostPreview';
+import ThreeText from './components/ThreeText';
+import BlogPost from './data_types/BlogPost';
+import BlogPostDataBase from './data_types/BlogPostDatabase';
 
 interface BothBlogData {
-  postId: string;
-  post: BlogPost;
+    postId : string,
+    post : BlogPost
 }
 
 function BlogPostList() {
-  const [postIds, setPostIds] = useState<BlogPostDataBase | null>(null);
-  const [bothBlogData, setBothBlogData] = useState<BothBlogData[] | null>(null);
 
-  useEffect(() => {
-    async function fetchData() {
-      const postDatabase: BlogPostDataBase = postDb;
-      setPostIds(postDatabase);
+    const [ postIds, setPostIds ] = useState<BlogPostDataBase | null>(null);
+    const [bothBlogData, setBothBlogData] = useState<BothBlogData[] | null>(null);
 
-      const allPosts: BothBlogData[] = [];
+    useEffect(() => {
 
-      for (let i = 0; i < postDatabase.posts.length; i++) {
-        const postDataRaw =
-          postDatas["./assets/posts/" + postDatabase.posts[i] + ".json"];
+        async function fetchData() {
+            const postDatabaseRaw = await fetch("../../posts/post-database.json");
+            const postDatabase : BlogPostDataBase = await postDatabaseRaw.json();
+            setPostIds(postDatabase);
 
-        allPosts.push({
-          postId: postDatabase.posts[i],
-          post: postDataRaw,
-        } as BothBlogData);
+            const allPosts : BothBlogData[] = [];
+    
+            for(let i = 0; i < postDatabase.posts.length; i++) {
+                const postDataRaw = await fetch("../../posts/" + postDatabase.posts[i] + ".json");
+                const postContent : BlogPost = await postDataRaw.json();
+                allPosts.push({"postId": postDatabase.posts[i], "post":postContent } as BothBlogData);
+            }
+            
+            allPosts.reverse();
+            setBothBlogData(allPosts);
+        }
+    
+        fetchData();
+    
+      }, []);
+    
+      if(postIds == null || bothBlogData == null) {
+        return <h2>Fetching posts...</h2>
       }
-
-      allPosts.reverse();
-      setBothBlogData(allPosts);
-    }
-
-    fetchData();
-  }, []);
-
-  if (postIds == null || bothBlogData == null) {
-    return <h2>Fetching posts...</h2>;
-  }
-
-  return (
-    <div className="MainArea BlogPostList">
-      <ThreeText>Blog Posts</ThreeText>
-      {bothBlogData.map((x) => (
-        <BlogPostPreview
-          key={x.postId}
-          postId={x.postId}
-          post={x.post}
-        ></BlogPostPreview>
-      ))}
-    </div>
-  );
+    
+      return (
+        <div className='MainArea BlogPostList'>
+            <ThreeText>Blog Posts</ThreeText>
+            {bothBlogData.map((x) => <BlogPostPreview key={x.postId} postId={x.postId} post={x.post}></BlogPostPreview>)}
+        </div>
+      )
 }
 
 export default BlogPostList;
